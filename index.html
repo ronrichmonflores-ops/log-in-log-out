@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cyberpunk Firebase Auth</title>
+
+<style>
+body{
+    margin:0;
+    height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    background:radial-gradient(circle at top,#00ffff33,#020024,#000);
+    font-family:Arial;
+    color:white;
+}
+
+.box{
+    width:360px;
+    padding:30px;
+    background:rgba(0,0,0,.75);
+    border:1px solid cyan;
+    border-radius:15px;
+    box-shadow:0 0 25px cyan;
+}
+
+h2{
+    text-align:center;
+    color:#0ff;
+}
+
+input{
+    width:100%;
+    padding:12px;
+    margin:8px 0;
+    border:none;
+    border-radius:8px;
+    outline:none;
+}
+
+button{
+    width:100%;
+    padding:12px;
+    margin-top:10px;
+    border:none;
+    border-radius:8px;
+    cursor:pointer;
+    font-weight:bold;
+}
+
+.login{background:cyan;}
+.register{background:#ff00ff;color:white;}
+.logout{background:red;color:white;}
+
+.google{
+    background:white;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    gap:10px;
+}
+
+.google img{width:18px;}
+
+#dashboard{
+    display:none;
+    text-align:center;
+}
+</style>
+</head>
+
+<body>
+
+<div class="box">
+
+<!-- LOGIN AREA -->
+<div id="auth">
+<h2>CYBER LOGIN</h2>
+
+<input type="email" id="email" placeholder="Email">
+<input type="password" id="password" placeholder="Password">
+
+<button class="login" onclick="login()">Login</button>
+<button class="register" onclick="register()">Register</button>
+
+<div style="text-align:center;margin:10px 0;color:#aaa;">OR</div>
+
+<button class="google" onclick="googleLogin()">
+<img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg">
+Continue with Google
+</button>
+</div>
+
+<!-- DASHBOARD -->
+<div id="dashboard">
+<h2>ACCESS GRANTED</h2>
+<p id="userInfo"></p>
+<button class="logout" onclick="logout()">Logout</button>
+</div>
+
+</div>
+
+<script type="module">
+
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {
+getAuth,
+createUserWithEmailAndPassword,
+signInWithEmailAndPassword,
+GoogleAuthProvider,
+signInWithPopup,
+signOut,
+onAuthStateChanged
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+/* 🔥 YOUR FIREBASE CONFIG */
+const firebaseConfig = {
+  apiKey: "AIzaSyDWlvi17kkOZoRBJ5odin0YGzpwrjdO1BE",
+  authDomain: "ronnnn-553b0.firebaseapp.com",
+  projectId: "ronnnn-553b0",
+  storageBucket: "ronnnn-553b0.firebasestorage.app",
+  messagingSenderId: "321794544308",
+  appId: "1:321794544308:web:c54c281c3c8e42c4a9bde1"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const provider = new GoogleAuthProvider();
+
+/* 🔐 REGISTER */
+window.register = async () => {
+    const email = emailInput();
+    const password = passInput();
+
+    try {
+        await createUserWithEmailAndPassword(auth, email, password);
+    } catch (e) {
+        alert(e.message);
+    }
+};
+
+/* 🔐 LOGIN */
+window.login = async () => {
+    const email = emailInput();
+    const password = passInput();
+
+    try {
+        await signInWithEmailAndPassword(auth, email, password);
+    } catch (e) {
+        alert(e.message);
+    }
+};
+
+/* 🔵 GOOGLE LOGIN */
+window.googleLogin = async () => {
+    try {
+        await signInWithPopup(auth, provider);
+    } catch (e) {
+        alert(e.message);
+    }
+};
+
+/* 🚪 LOGOUT */
+window.logout = async () => {
+    await signOut(auth);
+};
+
+/* 👁 AUTH STATE LISTENER */
+onAuthStateChanged(auth, (user) => {
+
+    if (user) {
+        document.getElementById("auth").style.display = "none";
+        document.getElementById("dashboard").style.display = "block";
+
+        document.getElementById("userInfo").innerHTML =
+        `
+        <img src="${user.photoURL || 'https://i.imgur.com/6VBx3io.png'}"
+        width="80" style="border-radius:50%;border:2px solid cyan;"><br><br>
+        ${user.displayName || "User"}<br>
+        ${user.email}
+        `;
+    } else {
+        document.getElementById("auth").style.display = "block";
+        document.getElementById("dashboard").style.display = "none";
+    }
+});
+
+/* helpers */
+function emailInput(){
+    return document.getElementById("email").value;
+}
+function passInput(){
+    return document.getElementById("password").value;
+}
+
+</script>
+
+</body>
+</html>
